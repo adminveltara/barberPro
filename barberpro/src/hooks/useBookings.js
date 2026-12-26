@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { INITIAL_BOOKINGS, CLOSE } from '../data/mock'
+import { INITIAL_BOOKINGS, OPEN, CLOSE } from '../data/mock'
 
 const KEY = 'barberpro:bookings'
 
@@ -20,6 +20,10 @@ export default function useBookings() {
 
   // devolve a mensagem de erro, ou null se guardou
   const save = (booking) => {
+    if (!booking.client?.trim()) return 'Escreva o nome do cliente.'
+    if (!booking.barber) return 'Selecione um barbeiro.'
+    if (!Number.isFinite(booking.start) || booking.start < OPEN) return 'Horário de marcação inválido.'
+    if (!Number.isFinite(booking.duration) || booking.duration < 1) return 'Selecione um serviço válido.'
     const end = booking.start + booking.duration
     if (end > CLOSE) return 'O serviço passa da hora de fecho.'
 

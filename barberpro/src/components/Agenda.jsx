@@ -7,13 +7,15 @@ import useBookings from '../hooks/useBookings'
 import { BARBERS } from '../data/mock'
 import { addDays, startOfWeek, toKey } from '../utils/date'
 
+const INITIAL_DATE = new Date()
+
 export default function Agenda() {
   const { bookings, save, remove } = useBookings()
   const [barber, setBarber] = useState('Geral')
   const [view, setView] = useState('week')
-  const [date, setDate] = useState(new Date())
+  const [date, setDate] = useState(INITIAL_DATE)
   const [editing, setEditing] = useState(null)
-  const [now, setNow] = useState(new Date())
+  const [now, setNow] = useState(INITIAL_DATE)
 
   // atualiza a linha da hora atual a cada minuto
   useEffect(() => {

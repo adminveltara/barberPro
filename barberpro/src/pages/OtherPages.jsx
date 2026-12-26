@@ -15,6 +15,7 @@ const load = (key, fallback) => {
 function DataPage({ title, subtitle, dataKey, fields, createLabel = 'Adicionar' }) {
   const [items, setItems] = useState(() => load(dataKey, INITIAL_DATA[dataKey]))
   const [editing, setEditing] = useState(null)
+  const [error, setError] = useState('')
 
   const persist = (next) => {
     setItems(next)
@@ -29,11 +30,25 @@ function DataPage({ title, subtitle, dataKey, fields, createLabel = 'Adicionar' 
       type === 'number' ? Number(form.get(key)) : form.get(key),
     ]))
 
+    const invalid = fields.find(({ key, required = true, type, min }) => {
+      const value = nextItem[key]
+      if (required && (value === '' || value === null)) return true
+      if (type === 'number' && (!Number.isFinite(value) || (min !== undefined && value < min))) return true
+      return false
+    })
+    if (invalid) {
+      setError(invalid.type === 'number'
+        ? `${invalid.label} deve ser um valor válido.`
+        : `Preencha o campo ${invalid.label.toLowerCase()}.`)
+      return
+    }
+
     if (editing?.id) {
       persist(items.map((item) => item.id === editing.id ? { ...item, ...nextItem } : item))
     } else {
       persist([...items, { id: crypto.randomUUID(), ...nextItem }])
     }
+    setError('')
     setEditing(null)
   }
 
@@ -44,7 +59,7 @@ function DataPage({ title, subtitle, dataKey, fields, createLabel = 'Adicionar' 
           <h1>{title}</h1>
           <p className="subtitle">{subtitle}</p>
         </div>
-        <button className="primary" onClick={() => setEditing({})}>{createLabel}</button>
+        <button className="primary" onClick={() => { setError(''); setEditing({}) }}>{createLabel}</button>
       </div>
 
       <div className="table-card">
@@ -86,11 +101,13 @@ function DataPage({ title, subtitle, dataKey, fields, createLabel = 'Adicionar' 
                     name={field.key}
                     type={field.type || 'text'}
                     defaultValue={editing[field.key] ?? ''}
+                    min={field.min}
                     required
                   />
                 )}
               </label>
             ))}
+            {error && <p className="error" role="alert">{error}</p>}
             <div className="actions">
               <button type="button" onClick={() => setEditing(null)}>Cancelar</button>
               <button type="submit" className="primary">Guardar</button>
@@ -103,7 +120,11 @@ function DataPage({ title, subtitle, dataKey, fields, createLabel = 'Adicionar' 
 }
 
 export function DashboardPage() {
-  const paid = INITIAL_DATA.payments
+  const clients = load('clients', INITIAL_DATA.clients)
+  const barbers = load('barbers', INITIAL_DATA.barbers)
+  const services = load('services', INITIAL_DATA.services)
+  const payments = load('payments', INITIAL_DATA.payments)
+  const paid = payments
     .filter((payment) => payment.status === 'Pago')
     .reduce((sum, payment) => sum + payment.amount, 0)
 
@@ -112,9 +133,9 @@ export function DashboardPage() {
       <h1>Dashboard</h1>
       <p className="subtitle">Resumo da barbearia</p>
       <div className="stat-grid">
-        <div className="stat-card"><span>Clientes</span><strong>{INITIAL_DATA.clients.length}</strong></div>
-        <div className="stat-card"><span>Barbeiros</span><strong>{INITIAL_DATA.barbers.length}</strong></div>
-        <div className="stat-card"><span>Serviços</span><strong>{INITIAL_DATA.services.length}</strong></div>
+        <div className="stat-card"><span>Clientes</span><strong>{clients.length}</strong></div>
+        <div className="stat-card"><span>Barbeiros</span><strong>{barbers.length}</strong></div>
+        <div className="stat-card"><span>Serviços</span><strong>{services.length}</strong></div>
         <div className="stat-card"><span>Receita paga</span><strong>{formatBRL(paid)}</strong></div>
       </div>
     </>
@@ -139,8 +160,8 @@ export function BarbersPage() {
 export function ServicesPage() {
   return <DataPage title="Serviços" subtitle="Preços e duração dos serviços" dataKey="services" fields={[
     { key: 'name', label: 'Serviço' },
-    { key: 'minutes', label: 'Duração (min)', type: 'number', suffix: ' min' },
-    { key: 'price', label: 'Preço', type: 'number', suffix: ' R$' },
+    { key: 'minutes', label: 'Duração (min)', type: 'number', min: 1, suffix: ' min' },
+    { key: 'price', label: 'Preço', type: 'number', min: 0, suffix: ' R$' },
   ]} createLabel="Novo serviço" />
 }
 
@@ -148,7 +169,7 @@ export function PaymentsPage() {
   return <DataPage title="Pagamentos" subtitle="Histórico de pagamentos" dataKey="payments" fields={[
     { key: 'date', label: 'Data', type: 'date' },
     { key: 'client', label: 'Cliente' },
-    { key: 'amount', label: 'Valor', type: 'number', suffix: ' R$' },
+    { key: 'amount', label: 'Valor', type: 'number', min: 0, suffix: ' R$' },
     { key: 'method', label: 'Método', options: ['Pix', 'Dinheiro', 'Cartão', 'Transferência'] },
     { key: 'status', label: 'Estado', options: ['Pago', 'Pendente'] },
   ]} createLabel="Novo pagamento" />

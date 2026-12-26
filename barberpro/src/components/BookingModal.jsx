@@ -10,6 +10,9 @@ export default function BookingModal({ booking, onSave, onDelete, onClose }) {
   const submit = (e) => {
     e.preventDefault()
     if (!form.client.trim()) return setError('Escreva o nome do cliente.')
+    if (!form.barber) return setError('Selecione um barbeiro.')
+    if (!Number.isFinite(form.start) || form.start < 0) return setError('Horário inválido.')
+    if (!Number.isFinite(form.duration) || form.duration < 1) return setError('Selecione um serviço válido.')
     const message = onSave({ ...form, id: form.id ?? crypto.randomUUID() })
     if (message) return setError(message)
     onClose()
@@ -33,7 +36,13 @@ export default function BookingModal({ booking, onSave, onDelete, onClose }) {
         </label>
         <label>
           Serviço
-          <select value={form.duration} onChange={(e) => set('duration', Number(e.target.value))}>
+          <select
+            value={form.duration}
+            onChange={(e) => {
+              const selected = SERVICES.find((service) => service.minutes === Number(e.target.value))
+              setForm({ ...form, duration: Number(e.target.value), service: selected?.name ?? '' })
+            }}
+          >
             {SERVICES.map((s) => (
               <option key={s.name} value={s.minutes}>{s.name} ({s.minutes} min)</option>
             ))}
