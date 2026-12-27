@@ -8,9 +8,6 @@ import {
   ServicesPage,
   PaymentsPage,
   HoursPage,
-  CampaignsPage,
-  SettingsPage,
-  ProfilePage,
 } from './pages/OtherPages'
 
 const PAGES = {
@@ -21,9 +18,6 @@ const PAGES = {
   'Serviços': ServicesPage,
   Pagamentos: PaymentsPage,
   'Horários': HoursPage,
-  Campanhas: CampaignsPage,
-  'Definições': SettingsPage,
-  'Meu Perfil': ProfilePage,
 }
 
 export default function App() {

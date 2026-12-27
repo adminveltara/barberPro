@@ -1,13 +1,12 @@
 import {
   LayoutDashboard, Calendar, Users, CircleUser, Scissors,
-  CreditCard, Clock, Bell, Settings,
+  CreditCard, Clock,
 } from 'lucide-react'
 
 const MENU = [
   ['Dashboard', LayoutDashboard], ['Agenda', Calendar], ['Clientes', Users],
   ['Barbeiros', CircleUser], ['Serviços', Scissors], ['Pagamentos', CreditCard],
-  ['Horários', Clock], ['Campanhas', Bell], ['Definições', Settings],
-  ['Meu Perfil', CircleUser],
+  ['Horários', Clock],
 ]
 
 export default function Sidebar({ page, onChange }) {
